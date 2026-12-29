@@ -32,3 +32,12 @@ test("replicas converge under retransmission and concurrency", () => {
   a.deepEqual(q.view(), p.view());
   a.equal(q.view().text.length, 150);
 });
+
+test("invalid anchors and tombstones cannot enter replica state", () => {
+  const doc = new Document("a");
+  for (const after of ["0@a", "01@a", "1", "1@", "1@A", "1@a@b"]) {
+    a.throws(() => doc.apply({ id: "2@b", after, ch: "x" }));
+    a.throws(() => doc.apply({ remove: after }));
+  }
+  a.equal(doc.insert("", "a").id, "1@a");
+});

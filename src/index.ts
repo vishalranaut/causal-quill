@@ -9,14 +9,17 @@ export class Document {
     this.site = site;
   }
   apply(op: Op) {
+    const stamp = (id: string) => Number(id.split("@")[0]);
+    const valid = (id: string) =>
+      /^[1-9][0-9]*@[a-z]+$/.test(id) && Number.isSafeInteger(stamp(id));
     if ("remove" in op) {
+      if (!valid(op.remove)) throw Error("invalid tombstone");
       this.tomb.add(op.remove);
       return;
     }
-    const stamp = (id: string) => Number(id.split("@")[0]);
     if (
-      !/^[1-9][0-9]*@[a-z]+$/.test(op.id) ||
-      !Number.isSafeInteger(stamp(op.id)) ||
+      !valid(op.id) ||
+      (op.after !== "" && !valid(op.after)) ||
       [...op.ch].length !== 1 ||
       (op.after && !(stamp(op.id) > stamp(op.after)))
     )
